@@ -13,8 +13,7 @@ const options: GlyphcutOptions = { text };
 const provider = glyphcut(options);
 glyphcut({ text, cacheDir: "./.cache/glyphcut" });
 const strict: CheckOptions = { strict: true };
-const error: Error = new GlyphcutError("x");
-void error;
+export const error: Error = new GlyphcutError("x");
 
 const single: SrcOption = "./fonts/a.woff2";
 const perStyle: SrcOption = { normal: "./fonts/a.woff2", italic: "./fonts/a-italic.woff2" };
