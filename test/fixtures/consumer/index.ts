@@ -13,6 +13,8 @@ const options: GlyphcutOptions = { text };
 const provider = glyphcut(options);
 glyphcut({ text, cacheDir: "./.cache/glyphcut" });
 const strict: CheckOptions = { strict: true };
+glyphcutCheck(provider, { ignore: "→" });
+glyphcutCheck(provider, { ignore: { "*": "█", "index.html": "→" } });
 export const error: Error = new GlyphcutError("x");
 
 const single: SrcOption = "./fonts/a.woff2";
@@ -50,3 +52,6 @@ glyphcut({ text, cacheDir: 1 });
 
 // @ts-expect-error strict must be a boolean
 glyphcutCheck(provider, { strict: "yes" });
+
+// @ts-expect-error ignore must be a string or an object of strings
+glyphcutCheck(provider, { ignore: ["→"] });

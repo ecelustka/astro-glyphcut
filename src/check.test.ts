@@ -73,6 +73,51 @@ test("strict throws after the warnings", async () => {
   expect(logger.warn).toHaveBeenCalledTimes(2);
 });
 
+test("ignores characters on every page, also in strict mode", async () => {
+  const { done, logger } = await run(
+    { "index.html": "<p>a→</p>", "about/index.html": "<p>←</p>" },
+    "a",
+    { ignore: "←→", strict: true },
+  );
+  await done;
+  expect(logger.warn).not.toHaveBeenCalled();
+  expect(logger.info.mock.calls).toEqual([
+    ["all characters of 2 pages are in the glyph set or ignored"],
+  ]);
+});
+
+test("ignores characters only on the listed page", async () => {
+  const { done, logger } = await run(
+    { "index.html": "<p>→</p>", "about/index.html": "<p>→€</p>" },
+    "a",
+    { ignore: { "about/index.html": "→" } },
+  );
+  await done;
+  expect(logger.warn.mock.calls).toEqual([
+    ['"€" (U+20AC) is not in the glyph set: about/index.html'],
+    ['"→" (U+2192) is not in the glyph set: index.html'],
+  ]);
+});
+
+test('combines "*" with the listed page', async () => {
+  const { done, logger } = await run(
+    { "index.html": "<p>█→</p>", "about/index.html": "<p>█→</p>" },
+    "a",
+    { ignore: { "*": "█", "about/index.html": "→" } },
+  );
+  await done;
+  expect(logger.warn.mock.calls).toEqual([['"→" (U+2192) is not in the glyph set: index.html']]);
+});
+
+test("warns about an ignored page that does not exist, also in strict mode", async () => {
+  const { done, logger } = await run({ "index.html": "<p>a</p>" }, "a", {
+    ignore: { "*": "█", "old/index.html": "→" },
+    strict: true,
+  });
+  await done;
+  expect(logger.warn.mock.calls).toEqual([['ignore: there is no page "old/index.html"']]);
+});
+
 test("ignores files that are not HTML", async () => {
   const { done, logger } = await run({ "a.txt": "€", "index.html": "<p>a</p>" }, "a", {
     strict: true,

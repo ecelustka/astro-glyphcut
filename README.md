@@ -99,6 +99,16 @@ It reads text nodes and `alt` and `placeholder` values. It skips `head`, `script
 
 With `glyphcutCheck(cut, { strict: true })`, `astro build` exits with code 1 when a character is missing.
 
+Use `ignore` for characters that you leave to the fallback font:
+
+```ts
+glyphcutCheck(cut, { ignore: "←→" }); // on every page
+glyphcutCheck(cut, { ignore: { "blog/arrows/index.html": "←→" } }); // on one page
+glyphcutCheck(cut, { ignore: { "*": "█", "blog/arrows/index.html": "←→" } }); // both
+```
+
+Page keys are exact paths, as in the warning. Only `"*"` is special; globs do not work. A key that matches no page logs a warning, but does not fail a strict build.
+
 ## Cache
 
 Subsets go to `node_modules/.astro/glyphcut/` and are rebuilt when the font, options or engine versions change. Delete the folder to clear it. The `cacheDir` option moves the folder. Astro's own `cacheDir` does not. On Netlify, add `node_modules/.astro` to the cache. With a custom `cacheDir`, cache that folder instead.
