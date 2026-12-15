@@ -11,7 +11,11 @@ import { formatPoint, glyphSet } from "./core/text.ts";
 import type { TextOptions } from "./core/text.ts";
 import { setLogger } from "./provider.ts";
 
-export type CheckOptions = { strict?: boolean };
+export type CheckOptions = {
+  strict?: boolean;
+  /** Characters to ignore on every page, or per page path. The `"*"` key means every page. */
+  ignore?: string | Record<string, string>;
+};
 
 /** Warns about page characters that are not in the glyph set of `provider`. */
 export function glyphcutCheck(
@@ -30,6 +34,7 @@ function checkIntegration(
   glyphs: string,
   options: CheckOptions = {},
 ): AstroIntegration {
+  const ignore = typeof options.ignore === "string" ? { "*": options.ignore } : options.ignore;
   return {
     name: "glyphcut",
     hooks: {
@@ -42,16 +47,23 @@ function checkIntegration(
         const pages = new Map<string, Set<number>>();
         for (const file of await readdir(root, { recursive: true })) {
           if (!file.endsWith(".html")) continue;
-          pages.set(
-            file.split(sep).join("/"),
-            pageCodePoints(await readFile(join(root, file), "utf8")),
-          );
+          const page = file.split(sep).join("/");
+          const points = pageCodePoints(await readFile(join(root, file), "utf8"));
+          for (const char of (ignore?.["*"] ?? "") + (ignore?.[page] ?? "")) {
+            points.delete(char.codePointAt(0)!);
+          }
+          pages.set(page, points);
+        }
+        for (const page of Object.keys(ignore ?? {})) {
+          if (page !== "*" && !pages.has(page)) logger.warn(`ignore: there is no page "${page}"`);
         }
 
         const missing = missingCodePoints(pages, glyphs);
         if (missing.size === 0) {
           const count = pages.size === 1 ? "1 page" : `${pages.size} pages`;
-          logger.info(`all characters of ${count} are in the glyph set`);
+          logger.info(
+            `all characters of ${count} are in the glyph set${ignore ? " or ignored" : ""}`,
+          );
           return;
         }
         for (const [point, names] of missing) {
