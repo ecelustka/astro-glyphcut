@@ -1,5 +1,11 @@
 # astro-glyphcut
 
+## 0.4.0
+
+### Minor Changes
+
+- [#18](https://github.com/ecelustka/astro-glyphcut/pull/18) [`1c44818`](https://github.com/ecelustka/astro-glyphcut/commit/1c44818171ebeead93ba7b03ba759c8758c7c45e) Thanks [@ecelustka](https://github.com/ecelustka)! - Add an `ignore` option to `glyphcutCheck()` for characters that may be missing, on every page or per page.
+
 ## 0.3.0
 
 ### Minor Changes

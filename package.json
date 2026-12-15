@@ -1,6 +1,6 @@
 {
   "name": "astro-glyphcut",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Astro font provider that subsets fonts at build time",
   "keywords": [
     "astro",
