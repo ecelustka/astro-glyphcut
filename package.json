@@ -52,7 +52,7 @@
     "subset-font": "^2.9.0"
   },
   "devDependencies": {
-    "@arethetypeswrong/cli": "^0.18.5",
+    "@arethetypeswrong/cli": "^0.18.6",
     "@changesets/changelog-github": "^2.0.1",
     "@changesets/cli": "^3.1.0",
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
